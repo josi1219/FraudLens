@@ -17,6 +17,13 @@ Newest entry first. Add a new entry at the top every time you stop or pause. Wri
 
 ---
 
+### 2026-11-28 00:47 | planner (container and deployment setup)
+- Done: pinned Python requirements; PowerShell setup, test, lint, development and Docker scripts; standard-library smoke test; multi-stage Dockerfile; GitHub Actions workflow; Render Blueprint and deployment guide. Built the real-model image and smoke-tested API, SPA, demo, queue and export. A browser walkthrough loaded the demo, opened a reason drawer, changed review cost and viewed the model card.
+- Measurements: image reported 712 MB by `docker image ls`. On one container CPU, ten 20,000-row uploads took 1.3–3.6 s each under concurrent load, with 307.4 MiB reported by `docker stats` after loading. Full 20,000-row explanations missed the 10 s target; see ML handoff.
+- In progress: GitHub Actions has not run remotely; setup and development scripts have not been tested end to end. Port 5173 was in use, so the existing listener was not disturbed. Stub-artifact Docker build remains unverified.
+- Next: resolve the model speed/quality trade-off, verify CI, and deploy to Render with the lead. The service has not yet been created.
+- How to verify: `.\scripts\test.ps1`; `.\scripts\lint.ps1`; `.\scripts\docker-run.ps1 -Detach`; `.\.venv\Scripts\python.exe scripts\smoke.py http://localhost:8000 --frontend`; `docker stop fraudlens`.
+
 ### 2026-11-27 19:50 | ops OPS-01
 - Done: OPS-01. `git init -b main`, baseline commit `81a4566` contains `.gitignore`, `.gitattributes`, `.editorconfig`, `.python-version`, `.nvmrc`, `LICENSE` and all of `plan/`. **All agents may commit now**, only their own paths, explicit paths only.
 - In progress: nothing.

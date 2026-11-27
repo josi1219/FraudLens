@@ -1,4 +1,5 @@
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import joblib
@@ -75,6 +76,20 @@ def test_predict_is_deterministic(model: FraudModel, demo_batch: pd.DataFrame) -
 
     np.testing.assert_array_equal(first.probabilities, second.probabilities)
     assert first.reasons == second.reasons
+
+
+def test_concurrent_predictions_match_sequential_predictions(
+    model: FraudModel, demo_batch: pd.DataFrame
+) -> None:
+    rows = demo_batch.head(100)
+    expected = model.predict(rows)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(model.predict, [rows, rows]))
+
+    for result in results:
+        np.testing.assert_array_equal(result.probabilities, expected.probabilities)
+        assert result.reasons == expected.reasons
 
 
 def test_predict_rejects_missing_columns(model: FraudModel, demo_batch: pd.DataFrame) -> None:

@@ -15,11 +15,11 @@ Statuses: `todo`, `in_progress`, `blocked`, `done`. Windows are hours after kick
 | BE-09 | `GET /export` in the contract CSV format | BE-08 | H+10 to H+12 | done |
 | BE-10 | `POST /score` with the 1000-transaction limit | BE-06 | H+12 to H+14 | done |
 | BE-11 | Static file serving with SPA fallback, `/api/docs`, same-origin behaviour | BE-01 | H+10 to H+13 | done |
-| BE-12 | Performance check with 20 000 rows, memory check with 10 stored batches, tuning if over budget | BE-09 | H+14 to H+18 | done |
+| BE-12 | Performance check with 20 000 rows, memory check with 10 stored batches, tuning if over budget | BE-09 | H+14 to H+18 | in_progress |
 | BE-13 | Switch to the real artifact, fix integration issues, hardening of limits and error paths | ML-11 | H+20 to H+26 | in_progress |
 | BE-14 | `backend/README.md` and final handoff | BE-13 | H+26 to H+28 | todo |
 
 Notes
 - Until M1, work against `contracts/fixtures` and a hand-built fake of the `FraudModel` interface.
-- BE-12 on the real artifact (v1.0.0, Windows, 1 worker): a 20,000-row upload scores in about 0.6 s (budget 10 s). RSS grows from 206 MB to 262 MB after 10 stored 20,000-row batches (budget 450 MB). Summary 4 ms, queue page 15 ms, export of the demo batch 30 ms.
+- BE-12 on the real artifact (v1.0.0, Windows, 1 worker): a 20,000-row upload scores without explanations in about 0.6 s. RSS grows from 206 MB to 262 MB after 10 stored 20,000-row batches. In Docker with one CPU and one LightGBM prediction thread, ten 20,000-row uploads took 1.3–3.6 s each under concurrent load and `docker stats` reported 307.4 MiB after loading. Full 20,000-row inference with explanations took 83.1 s on one CPU, exceeding the 10-second target.
 - Limits tension: 20,000 rows and 10 MB do not both hold for the Kaggle layout. Full-precision float64 rows are about 530 bytes, so 20,000 such rows are 10.6 MB and get `413 file_too_large`. Files written with 8 significant digits (6.7 MB) pass. Left as is: the contract defines both limits and the backend enforces both.

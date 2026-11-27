@@ -53,11 +53,15 @@ class FraudModel:
 
     def predict(self, transactions: pd.DataFrame, top_k: int = 5) -> ScoringResult:
         features = build_features(transactions)
-        raw_scores = np.asarray(self._booster.predict(features, raw_score=True), dtype="float64")
+        raw_scores = np.asarray(
+            self._booster.predict(features, raw_score=True, num_threads=1), dtype="float64"
+        )
         probabilities = np.clip(calibrate(self._calibrator, raw_scores), 0.0, 1.0)
         if top_k == 0:
             return ScoringResult(probabilities, [[] for _ in range(len(features))])
-        contributions = np.asarray(self._booster.predict(features, pred_contrib=True))[:, :-1]
+        contributions = np.asarray(
+            self._booster.predict(features, pred_contrib=True, num_threads=1)
+        )[:, :-1]
         return ScoringResult(probabilities, _top_reasons(features, contributions, top_k))
 
 
