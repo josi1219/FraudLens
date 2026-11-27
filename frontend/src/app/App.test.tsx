@@ -25,10 +25,10 @@ describe('App routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders model card shell at /model', () => {
+  it('renders model card shell at /model', async () => {
     renderAt('/model');
     expect(
-      screen.getByRole('heading', { name: /model card/i }),
+      await screen.findByRole('heading', { name: /model card/i }),
     ).toBeInTheDocument();
   });
 
