@@ -21,5 +21,6 @@ Statuses: `todo`, `in_progress`, `blocked`, `done`. Windows are hours after kick
 Notes
 - ML-07: fixed LightGBM parameters with early stopping on validation average precision. Time-aware CV and an imbalance-handling comparison have not been performed.
 - The split is selected using validation and test label counts, so the final test window is not fully independent of label-based design decisions. This limits the interpretation of the reported test metrics.
+- The lead chose to keep the current model despite the unmet 20,000-row explanation speed target; document the limitation rather than silently relaxing the contract.
 - Real model v1.0.0: test AP 0.793 (95% CI 0.694 to 0.881), ROC-AUC 0.980, split 188,680 / 47,522 / 47,524 rows with 350 / 61 / 62 frauds. Logistic baseline test AP 0.721.
 - Hard deadline for ML-11 was H+20. If tuning is not finished, export the best passing model and list what remains in `HANDOFF.md`.

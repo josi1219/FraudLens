@@ -21,7 +21,7 @@ Newest entry first. Add a new entry at the top every time you stop or pause. Wri
 - Done: validated the real model card against the OpenAPI component and checked the demo flow in the container. `FraudModel.predict` now requests one LightGBM thread to avoid oversubscription. Scores and contributions matched exactly on 1,000 real demo rows; concurrent predictions have a test.
 - Performance: the original model took 126.2 s for 20,000 rows with explanations in a one-CPU container; limiting prediction threads reduced this to 83.1 s, still exceeding the 10 s contract. The backend computes explanations only for queue or export rows. Docker held ten 20,000-row batches at 307.4 MiB after the threading change.
 - Experiments: a smaller 197-tree, 15-leaf model with learning rate 0.03 reached validation AP 0.791 versus 0.812 for the current model, and computed contributions for 2,000 rows in 0.679 s on one CPU. It was not evaluated on the test set, tested at 20,000 rows or exported. This is a quality/speed trade-off, not an accepted replacement.
-- In progress: decide whether to retain quality or train a compact model; M3 quality acceptance remains open.
+- Decision: the lead chose to retain the current model and document the explanation-speed limitation rather than replace it with a lower-validation-AP compact model. M3 quality acceptance remains open because the 10-second target is not met.
 - How to verify: `.\scripts\test.ps1 -Area ml`; build the image and run the inference benchmark with Docker limited to one CPU.
 
 ### 2026-11-27 22:10 | planner (real model trained, M3)
