@@ -63,6 +63,47 @@ function makeValidationError(message: string): ErrorResponse {
   };
 }
 
+interface ParsedMultipartFile {
+  filename: string;
+  size: number;
+  content: string;
+}
+
+async function extractUploadedCsv(
+  request: Request,
+): Promise<ParsedMultipartFile | null> {
+  const cloned = request.clone();
+  try {
+    const formData = await request.formData();
+    const uploaded = formData.get('file');
+    if (!uploaded || typeof uploaded === 'string') {
+      return null;
+    }
+    const filename =
+      'name' in uploaded && typeof uploaded.name === 'string'
+        ? uploaded.name
+        : 'uploaded.csv';
+    const content =
+      typeof uploaded.text === 'function' ? await uploaded.text() : '';
+    return { filename, size: uploaded.size, content };
+  } catch {
+    const raw = await cloned.text();
+    const match =
+      /name="file";\s*filename="([^"]*)"[\s\S]*?\r?\n\r?\n([\s\S]*?)\r?\n--/.exec(
+        raw,
+      );
+    if (!match) {
+      return null;
+    }
+    const content = match[2] ?? '';
+    return {
+      filename: match[1] || 'uploaded.csv',
+      size: new TextEncoder().encode(content).byteLength,
+      content,
+    };
+  }
+}
+
 export const handlers = [
   http.get('/api/v1/health', () => {
     return HttpResponse.json(healthFixture as Health);
@@ -79,9 +120,8 @@ export const handlers = [
   }),
 
   http.post('/api/v1/batches', async ({ request }) => {
-    const formData = await request.formData();
-    const uploaded = formData.get('file');
-    if (!uploaded || typeof uploaded === 'string') {
+    const uploaded = await extractUploadedCsv(request);
+    if (!uploaded) {
       const errorBody: ErrorResponse = {
         error: {
           code: 'invalid_file',
@@ -101,12 +141,7 @@ export const handlers = [
       return HttpResponse.json(errorBody, { status: 413 });
     }
 
-    const filename =
-      'name' in uploaded && typeof uploaded.name === 'string'
-        ? uploaded.name
-        : 'uploaded.csv';
-    const content =
-      typeof uploaded.text === 'function' ? await uploaded.text() : '';
+    const { filename, content } = uploaded;
     const lines = content
       .split(/\r?\n/)
       .map((line) => line.trim())

@@ -15,7 +15,8 @@ import type {
   SortOrder,
 } from '../../api/types';
 import { useServerWaking } from '../../api/wakeTracker';
-import { ErrorBlock, LoadingBlock } from '../../components/DataState';
+import { ErrorBlock } from '../../components/ErrorBlock';
+import { LoadingBlock } from '../../components/LoadingBlock';
 import { loadBatchMeta } from '../../lib/batchMeta';
 import {
   DEFAULT_REVIEW_COST,

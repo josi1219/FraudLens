@@ -4,6 +4,14 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { resetWakeTracker } from '../api/wakeTracker';
 import { server } from '../mocks/server';
 
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' });
 });
@@ -11,6 +19,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   resetWakeTracker();
+  sessionStorage.clear();
   cleanup();
 });
 

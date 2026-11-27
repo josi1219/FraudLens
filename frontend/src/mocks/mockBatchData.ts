@@ -9,14 +9,14 @@ import { formatSignedNumber } from '../lib/format';
 import batchSummaryFixture from './fixtures/batch-summary.json';
 import queuePageFixture from './fixtures/queue-page.json';
 
-const FEATURE_POOL = [
+const REASON_FEATURES = [
   'V14',
   'V4',
   'V12',
   'V10',
   'V17',
   'V3',
-  'Amount',
+  'V11',
 ] as const;
 
 function buildAdditionalMockItems(): QueueItem[] {
@@ -29,9 +29,14 @@ function buildAdditionalMockItems(): QueueItem[] {
     );
     const amount = Number((expectedLoss / fraudProbability).toFixed(2));
     const time = 5_000 + index * 4_650;
-    const mainFeature = FEATURE_POOL[index % 4] ?? 'V14';
-    const secondaryFeature = FEATURE_POOL[(index + 1) % 5] ?? 'V4';
-    const thirdFeature = FEATURE_POOL[(index + 2) % 6] ?? 'V12';
+    const mainFeature =
+      REASON_FEATURES[index % REASON_FEATURES.length] ?? 'V14';
+    const secondaryFeature =
+      REASON_FEATURES[(index + 1) % REASON_FEATURES.length] ?? 'V4';
+    const thirdFeature =
+      REASON_FEATURES[(index + 2) % REASON_FEATURES.length] ?? 'V12';
+    const fourthFeature =
+      REASON_FEATURES[(index + 3) % REASON_FEATURES.length] ?? 'V17';
 
     const reasons: Reason[] = [
       {
@@ -50,7 +55,7 @@ function buildAdditionalMockItems(): QueueItem[] {
         contribution: Number((0.72 - index * 0.01).toFixed(2)),
       },
       {
-        feature: 'V17',
+        feature: fourthFeature,
         value: Number((-2.5 + index * 0.05).toFixed(2)),
         contribution: 0.34,
       },

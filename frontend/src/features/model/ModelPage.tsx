@@ -1,6 +1,7 @@
 import { useModelCardQuery } from '../../api/queries';
 import { useServerWaking } from '../../api/wakeTracker';
-import { ErrorBlock, LoadingBlock } from '../../components/DataState';
+import { ErrorBlock } from '../../components/ErrorBlock';
+import { LoadingBlock } from '../../components/LoadingBlock';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { ModelCharts } from './ModelCharts';
 import { ModelComparisonTables } from './ModelComparisonTables';

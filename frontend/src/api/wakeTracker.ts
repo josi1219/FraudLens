@@ -49,6 +49,18 @@ export function resetWakeTracker(): void {
   setWaking(false);
 }
 
+function resolveRequestInput(input: RequestInfo | URL): RequestInfo | URL {
+  if (
+    typeof input === 'string' &&
+    input.startsWith('/') &&
+    import.meta.env.MODE === 'test' &&
+    typeof window !== 'undefined'
+  ) {
+    return `${window.location.origin}${input}`;
+  }
+  return input;
+}
+
 export async function trackedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -65,7 +77,7 @@ export async function trackedFetch(
   }
 
   try {
-    const response = await fetch(input, init);
+    const response = await fetch(resolveRequestInput(input), init);
     hasServerResponded = true;
     clearWakeTimer();
     setWaking(false);

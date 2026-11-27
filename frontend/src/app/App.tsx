@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { LoadingBlock } from '../components/DataState';
+import { LoadingBlock } from '../components/LoadingBlock';
 import { ReviewPage } from '../features/review/ReviewPage';
 import { UploadPage } from '../features/upload/UploadPage';
 import { Layout } from './Layout';
