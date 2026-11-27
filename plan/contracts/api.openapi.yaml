@@ -1,0 +1,863 @@
+openapi: 3.1.0
+info:
+  title: FraudLens API
+  version: 1.0.0
+  summary: Score card transactions for fraud and build a cost-optimised review queue.
+  description: >
+    Contract-first API. This file is the single source of truth for the backend
+    and the frontend. Change rules are in plan/contracts/README.md.
+servers:
+  - url: /
+tags:
+  - name: system
+  - name: model
+  - name: batches
+  - name: scoring
+  - name: demo
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Liveness and model status.
+      responses:
+        '200':
+          description: The service is up and the model is loaded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/v1/model:
+    get:
+      tags: [model]
+      operationId: getModelCard
+      summary: Model metadata and evaluation metrics.
+      responses:
+        '200':
+          description: Contents of metadata.json and metrics.json from the active artifact.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelCard'
+
+  /api/v1/batches:
+    post:
+      tags: [batches]
+      operationId: createBatch
+      summary: Upload a CSV and score every transaction in it.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV file following plan/contracts/domain-rules.md.
+      responses:
+        '201':
+          description: The batch was scored and stored in memory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+  /api/v1/batches/demo:
+    post:
+      tags: [batches, demo]
+      operationId: createDemoBatch
+      summary: Score the bundled demo batch.
+      responses:
+        '201':
+          description: The demo batch was scored and stored in memory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchCreated'
+
+  /api/v1/batches/{batch_id}/summary:
+    get:
+      tags: [batches]
+      operationId: getBatchSummary
+      summary: Cost summary of a batch for a given review cost.
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+        - $ref: '#/components/parameters/ReviewCost'
+      responses:
+        '200':
+          description: Expected costs, and realized costs when the upload had labels.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /api/v1/batches/{batch_id}/queue:
+    get:
+      tags: [batches]
+      operationId: getBatchQueue
+      summary: Flagged transactions of a batch, paginated and sorted.
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+        - $ref: '#/components/parameters/ReviewCost'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: One page of flagged transactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueuePage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /api/v1/batches/{batch_id}/export:
+    get:
+      tags: [batches]
+      operationId: exportBatchQueue
+      summary: Download all flagged transactions of a batch as CSV.
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+        - $ref: '#/components/parameters/ReviewCost'
+      responses:
+        '200':
+          description: >
+            CSV sorted by expected_loss descending. Columns are listed in
+            plan/contracts/domain-rules.md.
+          headers:
+            Content-Disposition:
+              description: Attachment named flagged_transactions.csv.
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /api/v1/score:
+    post:
+      tags: [scoring]
+      operationId: scoreTransactions
+      summary: Score up to 1000 transactions without storing anything.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoreRequest'
+      responses:
+        '200':
+          description: One result per submitted transaction, in request order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /api/v1/demo/sample.csv:
+    get:
+      tags: [demo]
+      operationId: getDemoSampleCsv
+      summary: Download the demo batch as a CSV that is valid for upload.
+      responses:
+        '200':
+          description: The demo CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+
+components:
+  parameters:
+    BatchId:
+      name: batch_id
+      in: path
+      required: true
+      schema:
+        type: string
+    ReviewCost:
+      name: review_cost
+      in: query
+      required: false
+      description: Cost in USD of manually reviewing one transaction.
+      schema:
+        type: number
+        minimum: 0.5
+        maximum: 500
+        default: 5
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    SortBy:
+      name: sort_by
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [expected_loss, fraud_probability, amount, time, row_id]
+        default: expected_loss
+    Order:
+      name: order
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+
+  responses:
+    BadRequest:
+      description: >
+        The upload is not a valid CSV for this service. Codes: invalid_file,
+        missing_columns, invalid_values, empty_file.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    PayloadTooLarge:
+      description: 'The upload exceeds the size or row limit. Codes: file_too_large, too_many_rows.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: 'The batch does not exist or has expired. Code: batch_not_found.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unprocessable:
+      description: 'A parameter or body field is invalid. Code: validation_error.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    Health:
+      type: object
+      required: [status, model_version, model_is_stub]
+      properties:
+        status:
+          type: string
+          const: ok
+        model_version:
+          type: string
+        model_is_stub:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - invalid_file
+                - empty_file
+                - missing_columns
+                - invalid_values
+                - file_too_large
+                - too_many_rows
+                - batch_not_found
+                - validation_error
+                - internal_error
+            message:
+              type: string
+            details:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                required: [message]
+                properties:
+                  row:
+                    type: integer
+                    minimum: 1
+                    description: 1-based data row number in the uploaded file.
+                  column:
+                    type: string
+                  message:
+                    type: string
+
+    Probability:
+      type: number
+      minimum: 0
+      maximum: 1
+
+    Money:
+      type: number
+      description: US dollars, rounded to 2 decimals.
+
+    Reason:
+      type: object
+      description: >
+        One feature that pushed the score. contribution is the signed TreeSHAP
+        value on the model log-odds scale; positive values push towards fraud.
+      required: [feature, value, contribution]
+      properties:
+        feature:
+          type: string
+        value:
+          type: number
+        contribution:
+          type: number
+
+    BatchCreated:
+      type: object
+      required: [batch_id, filename, row_count, has_labels, model_version, created_at, expires_at]
+      properties:
+        batch_id:
+          type: string
+        filename:
+          type: string
+        row_count:
+          type: integer
+          minimum: 1
+        has_labels:
+          type: boolean
+          description: True when the upload contained a valid Class column.
+        model_version:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    ExpectedCosts:
+      type: object
+      required: [baseline_loss, policy_loss, net_savings]
+      properties:
+        baseline_loss:
+          $ref: '#/components/schemas/Money'
+        policy_loss:
+          $ref: '#/components/schemas/Money'
+        net_savings:
+          $ref: '#/components/schemas/Money'
+
+    RealizedCosts:
+      type: object
+      required:
+        - fraud_count
+        - caught_fraud_count
+        - missed_fraud_count
+        - precision
+        - recall
+        - baseline_loss
+        - policy_loss
+        - net_savings
+      properties:
+        fraud_count:
+          type: integer
+          minimum: 0
+        caught_fraud_count:
+          type: integer
+          minimum: 0
+        missed_fraud_count:
+          type: integer
+          minimum: 0
+        precision:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        recall:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        baseline_loss:
+          $ref: '#/components/schemas/Money'
+        policy_loss:
+          $ref: '#/components/schemas/Money'
+        net_savings:
+          $ref: '#/components/schemas/Money'
+
+    BatchSummary:
+      type: object
+      required:
+        - batch_id
+        - review_cost
+        - transaction_count
+        - flagged_count
+        - flagged_rate
+        - total_amount
+        - flagged_amount
+        - expected
+        - realized
+      properties:
+        batch_id:
+          type: string
+        review_cost:
+          type: number
+        transaction_count:
+          type: integer
+        flagged_count:
+          type: integer
+        flagged_rate:
+          $ref: '#/components/schemas/Probability'
+        total_amount:
+          $ref: '#/components/schemas/Money'
+        flagged_amount:
+          $ref: '#/components/schemas/Money'
+        expected:
+          $ref: '#/components/schemas/ExpectedCosts'
+        realized:
+          description: Null when the upload had no Class column.
+          oneOf:
+            - $ref: '#/components/schemas/RealizedCosts'
+            - type: 'null'
+
+    QueueItem:
+      type: object
+      required:
+        - row_id
+        - time
+        - amount
+        - fraud_probability
+        - expected_loss
+        - top_reasons
+        - actual_class
+      properties:
+        row_id:
+          type: integer
+          minimum: 1
+        time:
+          type: number
+          description: Seconds since the first transaction of the dataset, as uploaded.
+        amount:
+          $ref: '#/components/schemas/Money'
+        fraud_probability:
+          $ref: '#/components/schemas/Probability'
+        expected_loss:
+          $ref: '#/components/schemas/Money'
+        top_reasons:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/Reason'
+        actual_class:
+          type: [integer, 'null']
+          enum: [0, 1, null]
+
+    QueuePage:
+      type: object
+      required: [batch_id, review_cost, total, page, page_size, items]
+      properties:
+        batch_id:
+          type: string
+        review_cost:
+          type: number
+        total:
+          type: integer
+          minimum: 0
+          description: Number of flagged transactions across all pages.
+        page:
+          type: integer
+        page_size:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueueItem'
+
+    Feature:
+      type: number
+
+    Transaction:
+      type: object
+      additionalProperties: false
+      required: [Time, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, Amount]
+      properties:
+        Time: { $ref: '#/components/schemas/Feature' }
+        V1: { $ref: '#/components/schemas/Feature' }
+        V2: { $ref: '#/components/schemas/Feature' }
+        V3: { $ref: '#/components/schemas/Feature' }
+        V4: { $ref: '#/components/schemas/Feature' }
+        V5: { $ref: '#/components/schemas/Feature' }
+        V6: { $ref: '#/components/schemas/Feature' }
+        V7: { $ref: '#/components/schemas/Feature' }
+        V8: { $ref: '#/components/schemas/Feature' }
+        V9: { $ref: '#/components/schemas/Feature' }
+        V10: { $ref: '#/components/schemas/Feature' }
+        V11: { $ref: '#/components/schemas/Feature' }
+        V12: { $ref: '#/components/schemas/Feature' }
+        V13: { $ref: '#/components/schemas/Feature' }
+        V14: { $ref: '#/components/schemas/Feature' }
+        V15: { $ref: '#/components/schemas/Feature' }
+        V16: { $ref: '#/components/schemas/Feature' }
+        V17: { $ref: '#/components/schemas/Feature' }
+        V18: { $ref: '#/components/schemas/Feature' }
+        V19: { $ref: '#/components/schemas/Feature' }
+        V20: { $ref: '#/components/schemas/Feature' }
+        V21: { $ref: '#/components/schemas/Feature' }
+        V22: { $ref: '#/components/schemas/Feature' }
+        V23: { $ref: '#/components/schemas/Feature' }
+        V24: { $ref: '#/components/schemas/Feature' }
+        V25: { $ref: '#/components/schemas/Feature' }
+        V26: { $ref: '#/components/schemas/Feature' }
+        V27: { $ref: '#/components/schemas/Feature' }
+        V28: { $ref: '#/components/schemas/Feature' }
+        Amount:
+          type: number
+          minimum: 0
+
+    ScoreRequest:
+      type: object
+      required: [transactions]
+      properties:
+        review_cost:
+          type: number
+          minimum: 0.5
+          maximum: 500
+          default: 5
+        transactions:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/Transaction'
+
+    ScoreResult:
+      type: object
+      required: [index, fraud_probability, expected_loss, flagged, top_reasons]
+      properties:
+        index:
+          type: integer
+          minimum: 0
+          description: 0-based position of the transaction in the request.
+        fraud_probability:
+          $ref: '#/components/schemas/Probability'
+        expected_loss:
+          $ref: '#/components/schemas/Money'
+        flagged:
+          type: boolean
+        top_reasons:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/Reason'
+
+    ScoreResponse:
+      type: object
+      required: [model_version, review_cost, results]
+      properties:
+        model_version:
+          type: string
+        review_cost:
+          type: number
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoreResult'
+
+    ModelCard:
+      type: object
+      required: [metadata, metrics]
+      properties:
+        metadata:
+          $ref: '#/components/schemas/ModelMetadata'
+        metrics:
+          $ref: '#/components/schemas/ModelMetrics'
+
+    SplitPart:
+      type: object
+      required: [rows, fraud_count, time_start, time_end]
+      properties:
+        rows:
+          type: integer
+        fraud_count:
+          type: integer
+        time_start:
+          type: number
+        time_end:
+          type: number
+
+    ModelMetadata:
+      type: object
+      description: Content of metadata.json. Written by the ML package, served verbatim.
+      required:
+        - model_version
+        - is_stub
+        - trained_at
+        - algorithm
+        - calibration_method
+        - dataset
+        - split
+        - input_columns
+        - model_features
+        - default_review_cost
+        - random_seed
+        - data_sha256
+        - library_versions
+        - limitations
+      properties:
+        model_version:
+          type: string
+        is_stub:
+          type: boolean
+          description: True for synthetic placeholder artifacts. Must be false at release.
+        trained_at:
+          type: string
+          format: date-time
+        algorithm:
+          type: string
+        calibration_method:
+          type: string
+          enum: [sigmoid, isotonic]
+        dataset:
+          type: object
+          required: [name, source_url, rows_raw, duplicates_removed, rows_after_dedup, fraud_count, fraud_rate]
+          properties:
+            name:
+              type: string
+            source_url:
+              type: string
+            rows_raw:
+              type: integer
+            duplicates_removed:
+              type: integer
+            rows_after_dedup:
+              type: integer
+            fraud_count:
+              type: integer
+            fraud_rate:
+              $ref: '#/components/schemas/Probability'
+        split:
+          type: object
+          required: [strategy, train, validation, test]
+          properties:
+            strategy:
+              type: string
+              const: chronological
+            train:
+              $ref: '#/components/schemas/SplitPart'
+            validation:
+              $ref: '#/components/schemas/SplitPart'
+            test:
+              $ref: '#/components/schemas/SplitPart'
+        input_columns:
+          type: array
+          items:
+            type: string
+        model_features:
+          type: array
+          items:
+            type: string
+        default_review_cost:
+          type: number
+        random_seed:
+          type: integer
+        data_sha256:
+          type: string
+        library_versions:
+          type: object
+          additionalProperties:
+            type: string
+        limitations:
+          type: array
+          items:
+            type: string
+
+    Interval:
+      type: object
+      required: [value, ci_low, ci_high, bootstrap_samples]
+      properties:
+        value:
+          type: number
+        ci_low:
+          type: number
+        ci_high:
+          type: number
+        bootstrap_samples:
+          type: integer
+
+    PolicyId:
+      type: string
+      enum: [flag_nothing, amount_rule, probability_rule, expected_loss_rule]
+
+    PolicyResult:
+      type: object
+      required:
+        - policy
+        - description
+        - flagged_count
+        - caught_fraud_count
+        - missed_fraud_count
+        - precision
+        - recall
+        - policy_loss
+        - net_savings
+      properties:
+        policy:
+          $ref: '#/components/schemas/PolicyId'
+        description:
+          type: string
+        flagged_count:
+          type: integer
+        caught_fraud_count:
+          type: integer
+        missed_fraud_count:
+          type: integer
+        precision:
+          type: [number, 'null']
+        recall:
+          type: [number, 'null']
+        policy_loss:
+          $ref: '#/components/schemas/Money'
+        net_savings:
+          $ref: '#/components/schemas/Money'
+
+    ModelMetrics:
+      type: object
+      description: Content of metrics.json. All values are measured on the test split.
+      required:
+        - evaluation_split
+        - average_precision
+        - roc_auc
+        - brier_score
+        - model_comparison
+        - precision_recall_curve
+        - calibration_curve
+        - feature_importance
+        - policy_comparison
+        - cost_sweep
+      properties:
+        evaluation_split:
+          type: string
+          const: test
+        average_precision:
+          $ref: '#/components/schemas/Interval'
+        roc_auc:
+          type: number
+          description: Reported for reference only. Not used for any decision.
+        brier_score:
+          type: object
+          required: [uncalibrated, calibrated]
+          properties:
+            uncalibrated:
+              type: number
+            calibrated:
+              type: number
+        model_comparison:
+          type: array
+          items:
+            type: object
+            required: [model, selected, validation_average_precision, test_average_precision]
+            properties:
+              model:
+                type: string
+              selected:
+                type: boolean
+              validation_average_precision:
+                type: number
+              test_average_precision:
+                type: number
+        precision_recall_curve:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required: [recall, precision]
+            properties:
+              recall:
+                type: number
+              precision:
+                type: number
+        calibration_curve:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [mean_predicted, fraction_positive, count]
+            properties:
+              mean_predicted:
+                type: number
+              fraction_positive:
+                type: number
+              count:
+                type: integer
+        feature_importance:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [feature, mean_abs_contribution]
+            properties:
+              feature:
+                type: string
+              mean_abs_contribution:
+                type: number
+        policy_comparison:
+          type: object
+          required: [review_cost, baseline_loss, policies]
+          properties:
+            review_cost:
+              type: number
+            baseline_loss:
+              $ref: '#/components/schemas/Money'
+            policies:
+              type: array
+              minItems: 4
+              maxItems: 4
+              items:
+                $ref: '#/components/schemas/PolicyResult'
+        cost_sweep:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [review_cost, net_savings]
+            properties:
+              review_cost:
+                type: number
+              net_savings:
+                type: object
+                required: [amount_rule, probability_rule, expected_loss_rule]
+                properties:
+                  amount_rule:
+                    $ref: '#/components/schemas/Money'
+                  probability_rule:
+                    $ref: '#/components/schemas/Money'
+                  expected_loss_rule:
+                    $ref: '#/components/schemas/Money'
