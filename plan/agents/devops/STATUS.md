@@ -4,8 +4,8 @@ Statuses: `todo`, `in_progress`, `blocked`, `done`. Windows are hours after kick
 
 | ID | Task | Depends on | Window | Status |
 |---|---|---|---|---|
-| OPS-01 | `git init`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.python-version`, `.nvmrc`, `LICENSE`, first commit including `plan/`. Announce in `HANDOFF.md` that others may commit | none | H+0 to H+0.5 | todo |
-| OPS-02 | PowerShell scripts: setup, dev, test, lint. Smoke script `smoke.py` | OPS-01 | H+1 to H+4 | todo |
+| OPS-01 | `git init`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.python-version`, `.nvmrc`, `LICENSE`, first commit including `plan/`. Announce in `HANDOFF.md` that others may commit | none | H+0 to H+0.5 | done |
+| OPS-02 | PowerShell scripts: setup, dev, test, lint. Smoke script `smoke.py` | OPS-01 | H+1 to H+4 | in_progress |
 | OPS-03 | Multi-stage `Dockerfile`, `.dockerignore`, `scripts/docker-run.ps1`. Builds with stub artifacts. **Part of M1** | ML-03, BE-01 | H+3 to H+6 | todo |
 | OPS-04 | GitHub Actions workflows for ml, backend, frontend, Docker build plus smoke | OPS-02, OPS-03 | H+6 to H+10 | todo |
 | OPS-05 | Verify Docker end to end with the vertical slice, record image size and memory with 10 loaded batches | BE-08, FE-04 | H+10 to H+13 | todo |
