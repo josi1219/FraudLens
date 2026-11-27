@@ -7,7 +7,8 @@ import pandas as pd
 from fraudlens_ml.schema import INPUT_COLUMNS, LABEL_COLUMN
 
 MIN_SPLIT_FRAUDS = 60
-SPLIT_FRACTIONS: list[tuple[float, float]] = [(0.70, 0.15), (0.65, 0.175), (0.60, 0.20)]
+TRAIN_FRACTION_RANGE = (0.60, 0.70)
+TRAIN_FRACTION_STEP = 0.005
 
 
 @dataclass(frozen=True)
@@ -39,8 +40,15 @@ def chronological_split(frame: pd.DataFrame) -> ChronologicalSplit:
     # Tied Times are ordered by every other column so the split never depends on input row order.
     tie_breakers = [column for column in frame.columns if column != "Time"]
     ordered = frame.sort_values(["Time", *tie_breakers], kind="stable").reset_index(drop=True)
-    candidates = [_split_at(ordered, *fractions) for fractions in SPLIT_FRACTIONS]
+    candidates = [_split_at(ordered, train, (1 - train) / 2) for train in _train_fractions()]
+    # max keeps the first of equal candidates, so ties go to the larger training set.
     return max(candidates, key=_smallest_evaluation_fraud_count)
+
+
+def _train_fractions() -> list[float]:
+    high, low = TRAIN_FRACTION_RANGE[1], TRAIN_FRACTION_RANGE[0]
+    steps = round((high - low) / TRAIN_FRACTION_STEP)
+    return [round(high - index * TRAIN_FRACTION_STEP, 4) for index in range(steps + 1)]
 
 
 def _split_at(

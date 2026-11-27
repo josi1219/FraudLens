@@ -15,6 +15,7 @@ DEMO_ROWS = 10_000
 LIMITATIONS = [
     "V1 to V28 are anonymised PCA components, so explanations name components, not concepts.",
     "Two days of 2013 European card data with few frauds. Metrics carry wide uncertainty.",
+    "The train share was picked from 60% to 70% so validation and test each hold 60 or more frauds.",
     "Cost savings use a single review cost per transaction and ignore customer friction.",
     "No drift handling or retraining. This is a demonstration, not a production system.",
     "The demo batch is the first 10,000 rows of the chronological test split, kept in time order.",
