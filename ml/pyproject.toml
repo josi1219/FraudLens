@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fraudlens-ml"
+version = "1.0.0"
+description = "Training, inference and cost policy for the FraudLens fraud model."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "lightgbm",
+    "joblib",
+]
+
+[project.optional-dependencies]
+train = ["pyarrow"]
+dev = ["pytest", "ruff", "mypy", "pandas-stubs", "pyarrow"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fraudlens_ml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "sklearn.*", "joblib.*", "scipy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

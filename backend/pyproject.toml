@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fraudlens-api"
+version = "1.0.0"
+description = "FastAPI service that scores transaction batches with the FraudLens model."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fraudlens-ml",
+    "fastapi",
+    "uvicorn",
+    "pydantic-settings",
+    "python-multipart",
+    "pandas",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "ruff", "mypy", "pandas-stubs"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fraudlens_api"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "lightgbm.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]

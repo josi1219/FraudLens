@@ -4,10 +4,10 @@ Statuses: `todo`, `in_progress`, `blocked`, `done`. Windows are hours after kick
 
 | ID | Task | Depends on | Window | Status |
 |---|---|---|---|---|
-| ML-01 | Scaffold `ml/` package: `pyproject.toml`, pinned `requirements.txt`, src layout, ruff, mypy, pytest config | none | H+0 to H+1.5 | todo |
-| ML-02 | Implement `fraudlens_ml.policy` with golden-example tests, and `fraudlens_ml.inference` and `artifacts` against the contract | ML-01 | H+1 to H+3 | todo |
-| ML-03 | `python -m fraudlens_ml.stub`: synthetic stub artifacts that satisfy the full contract, `is_stub` true. **Milestone M1** | ML-02 | H+2 to H+4 | todo |
-| ML-04 | Data module: download or load, verify `Time`, deduplicate, record SHA-256. EDA notebook with imbalance, amount and time by class, duplicates | ML-01 | H+2 to H+6 | todo |
+| ML-01 | Scaffold `ml/` package: `pyproject.toml`, pinned `requirements.txt`, src layout, ruff, mypy, pytest config | none | H+0 to H+1.5 | done |
+| ML-02 | Implement `fraudlens_ml.policy` with golden-example tests, and `fraudlens_ml.inference` and `artifacts` against the contract | ML-01 | H+1 to H+3 | done |
+| ML-03 | `python -m fraudlens_ml.stub`: synthetic stub artifacts that satisfy the full contract, `is_stub` true. **Milestone M1** | ML-02 | H+2 to H+4 | done |
+| ML-04 | Data module: download or load, verify `Time`, deduplicate, record SHA-256. EDA notebook with imbalance, amount and time by class, duplicates | ML-01 | H+2 to H+6 | in_progress |
 | ML-05 | Chronological split with leakage tests and per-split fraud counts | ML-04 | H+5 to H+7 | todo |
 | ML-06 | Baselines: flag nothing, amount rule, class-weighted logistic regression, validation average precision | ML-05 | H+6 to H+8 | todo |
 | ML-07 | LightGBM with imbalance handling comparison and time-aware CV tuning | ML-06 | H+8 to H+13 | todo |
