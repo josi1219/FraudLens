@@ -72,6 +72,7 @@ export function FeatureImportanceCard({
               dataKey="mean_abs_contribution"
               fill="#0f172a"
               radius={[0, 4, 4, 0]}
+              isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>

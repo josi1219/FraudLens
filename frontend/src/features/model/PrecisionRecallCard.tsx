@@ -46,6 +46,7 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
               type="number"
               dataKey="recall"
               domain={[0, 1]}
+              ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
               label={{
@@ -59,6 +60,7 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
             <YAxis
               type="number"
               domain={[0, 1]}
+              ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
             />
@@ -78,6 +80,7 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
               strokeWidth={2}
               fill="#e0e7ff"
               fillOpacity={0.6}
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>

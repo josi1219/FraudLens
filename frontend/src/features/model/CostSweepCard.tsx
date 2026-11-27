@@ -75,7 +75,11 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
                 `Review cost ${formatMoney(asNumber(val))}`
               }
             />
-            <Legend wrapperStyle={{ fontSize: '11px' }} />
+            <Legend
+              verticalAlign="top"
+              align="right"
+              wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }}
+            />
             <Line
               type="monotone"
               dataKey="expected_loss_rule"
@@ -83,6 +87,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               stroke="#059669"
               strokeWidth={2.5}
               dot={{ r: 3 }}
+              isAnimationActive={false}
             />
             <Line
               type="monotone"
@@ -91,6 +96,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               stroke="#0284c7"
               strokeWidth={2}
               dot={{ r: 3 }}
+              isAnimationActive={false}
             />
             <Line
               type="monotone"
@@ -100,6 +106,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               strokeDasharray="4 4"
               strokeWidth={2}
               dot={{ r: 3 }}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>

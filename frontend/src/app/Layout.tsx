@@ -7,7 +7,7 @@ import { Banner } from '../components/Banner';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   const base =
-    'rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+    'whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
   return isActive
     ? `${base} bg-slate-900 text-white`
     : `${base} text-slate-600 hover:bg-slate-100 hover:text-slate-900`;
@@ -61,7 +61,7 @@ export function Layout() {
               href={API_DOCS_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               API Docs
               <ExternalLink

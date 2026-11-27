@@ -69,6 +69,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
               type="number"
               dataKey="mean_predicted"
               domain={[0, 1]}
+              ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
               label={{
@@ -82,6 +83,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
             <YAxis
               type="number"
               domain={[0, 1]}
+              ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
             />
@@ -102,7 +104,11 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
                 return `Predicted ${formatDecimal(asNumber(val), 3)}${countLabel}`;
               }}
             />
-            <Legend wrapperStyle={{ fontSize: '11px' }} />
+            <Legend
+              verticalAlign="top"
+              align="right"
+              wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }}
+            />
             <Line
               type="linear"
               dataKey="perfect"
@@ -120,6 +126,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
               strokeWidth={2}
               dot={{ r: 3.5, fill: '#0f172a' }}
               connectNulls={false}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>
