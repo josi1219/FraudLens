@@ -23,9 +23,11 @@ validation and test; ties favour a larger training set. This uses test labels
 to choose a boundary, so the resulting test evaluation is not fully
 independent of label-based design decisions.
 
-LightGBM uses fixed hyperparameters and validation early stopping; the sigmoid
-calibrator and policy thresholds are fitted on validation. There has been no
-time-aware cross-validation or systematic imbalance-handling comparison.
+The committed LightGBM uses fixed hyperparameters without class weighting and
+validation early stopping; the sigmoid calibrator and policy thresholds are
+fitted on validation. A focused, development-only time-aware comparison of
+class-weighting strategies is summarized below; there has been no broad
+hyperparameter search.
 
 | Test metric | Result |
 |---|---:|
@@ -40,6 +42,37 @@ does not account for the split-selection process. At a $5 review cost, the
 expected-loss rule flags 60 rows, catches 20 frauds, and estimates realised
 savings of $3,762.91 against flagging nothing. This cost model ignores customer
 friction and is not evidence of real-world savings.
+
+The [EDA and model walkthrough](notebooks/01_eda.ipynb) contains saved
+exploration output for data quality, imbalance, amount and time patterns,
+baseline comparison, calibration, cost policies, and a TreeSHAP example. It
+is a learning and exploration artifact, not a separate source of production
+metrics. Its split search uses test fraud counts, so it shares the selection
+limitation described above.
+
+## Development-only imbalance comparison
+
+Run `python ml/scripts/time_aware_imbalance.py` from the repository root to
+compare unweighted LightGBM with square-root and full negative/positive
+`scale_pos_weight` on three expanding time windows inside the committed
+training rows. No validation or test labels are used by the comparison. The
+weights are recalculated from each fold's training labels.
+
+| Weighting | Mean fold AP | Fold AP standard deviation |
+|---|---:|---:|
+| Unweighted | 0.783004 | 0.079081 |
+| Square-root ratio | 0.786188 | 0.081669 |
+| Full ratio | 0.335031 | 0.287362 |
+
+The 0.0032 mean-AP difference between square-root weighting and no weighting
+is small relative to fold-to-fold variation; full-ratio weighting performed
+substantially worse. This exploratory result does not justify changing the
+committed unweighted model. Fold validation AP also serves for early stopping,
+so these means are model-selection signals, not independent performance
+estimates. These are uncalibrated ranking comparisons; a weighted candidate
+would need a fold-safe calibration evaluation before any policy use. The
+historical training window was itself defined by a label-informed split
+choice; this comparison does not fix that limitation.
 
 Feature contributions describe the underlying LightGBM model's log-odds,
 not percentage points. Features V1–V28 are anonymised. The demo is the first

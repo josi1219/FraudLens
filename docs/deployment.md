@@ -22,8 +22,9 @@ or additional environment variables are required.
    .\.venv\Scripts\python.exe scripts\smoke.py https://YOUR-SERVICE.onrender.com --frontend --wait 180
    ```
 
-5. Record the URL, cold-start time, and smoke-test result in the DevOps handoff.
-   Further commits to `main` trigger deployments.
+5. Record the service URL and smoke-test result in your project notes. Time
+   cold starts separately if you want to report a measured value. Further
+   commits to `main` trigger deployments.
 
 Render's [free-tier limits](https://render.com/docs/free) include idle
 spin-down and monthly usage limits. Cold starts may take a minute. Check the

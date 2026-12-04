@@ -4,6 +4,14 @@ FraudLens is a portfolio demonstration for an analyst reviewing transaction
 fraud. It scores a CSV, ranks transactions by expected loss, explains the
 flags, and compares estimated and label-based costs.
 
+**Live demo:** [fraudlens-mo29.onrender.com](https://fraudlens-mo29.onrender.com)
+· [Model card](https://fraudlens-mo29.onrender.com/model) ·
+[API docs](https://fraudlens-mo29.onrender.com/api/docs)
+
+The demo runs on Render's free tier and may take about a minute to wake after
+idle time. The public smoke test and browser walkthrough passed on 28 November
+2026; the service's current availability is not continuously monitored.
+
 **Demo only:** there is no authentication or production data protection. Do
 not upload real customer or payment-card data. The example uses publicly
 available, anonymised data; the model is not suitable for real fraud decisions.
@@ -38,6 +46,13 @@ test-set savings are $3,762.91 against reviewing nothing. It flags 60
 transactions, catching 20 of the 62 frauds. These are simulated results
 under simplified cost assumptions, not business savings.
 
+I also compared class weighting on three expanding time folds in the
+development training period. Mean average precision was 0.783 unweighted,
+0.786 with square-root weighting, and 0.335 with full negative/positive
+weighting. The small square-root difference was within fold-to-fold variation,
+so the committed model remains unweighted. This is exploratory development
+evidence, not a new independent test result; details are in the [ML notes](ml/README.md).
+
 The train/validation/test boundaries were chosen using fraud counts in both
 evaluation windows. Test labels therefore influenced split selection, even
 though test transactions were not used to fit the model. The uncertainty
@@ -67,16 +82,30 @@ training data is not required.
 
 Each accepts `-Area ml`, `-Area backend`, or `-Area frontend` to run a single
 area. See [deployment](docs/deployment.md) for Docker and Render instructions.
-No live deployment has been verified yet.
+The [interview notes](docs/talking-points.md) summarize the technical story
+and known trade-offs.
 
 ## Design
 
-React and Vite call a FastAPI service on the same origin. The API loads the
-LightGBM and calibration artifacts once, stores batches in memory, and uses
-the shared ML policy module for cost calculations. Predictions do not require
-the training dataset. Exactly one worker is required; batches expire or are
-evicted and do not survive a restart.
+```mermaid
+flowchart LR
+    Visitor[Analyst or portfolio reviewer] --> UI[React and Vite UI]
+    UI -->|same-origin API requests| API[FastAPI service]
+    API --> Model[LightGBM model and sigmoid calibrator]
+    API --> Policy[Expected-loss review policy]
+    API --> Explain[LightGBM feature contributions]
+    API --> Store[In-memory batch store]
+    API --> UI
+    Artifact[(Committed model artifacts)] --> Model
+    Docker[Single Docker image] -. contains .-> UI
+    Docker -. contains .-> API
+    Render[Render web service] --> Docker
+```
+
+The API loads the model and calibration artifacts once at startup and uses the
+shared ML policy for cost calculations. Predictions do not require the training
+dataset. Exactly one worker is required because batches stay in process memory;
+they expire or are evicted and do not survive restarts or service sleep.
 
 The repository is organised into [frontend](frontend/), [backend](backend/),
-[ML](ml/), [scripts](scripts/), and [contracts and handoffs](plan/). The
-contracts and agent handoffs document how the areas integrate.
+[ML](ml/), [scripts](scripts/), and [deployment documentation](docs/deployment.md).

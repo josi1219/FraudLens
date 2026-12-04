@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 train = ["pyarrow"]
-dev = ["pytest", "ruff", "mypy", "pandas-stubs", "pyarrow"]
+dev = ["pytest", "ruff", "mypy", "pandas-stubs", "pyarrow", "matplotlib"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fraudlens_ml"]
