@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "invalid_values",
+    "message": "The file contains values that cannot be scored.",
+    "details": [
+      { "row": 12, "column": "Amount", "message": "Amount must be a number greater than or equal to 0." },
+      { "row": 40, "column": "Class", "message": "Class must be 0 or 1." }
+    ]
+  }
+}

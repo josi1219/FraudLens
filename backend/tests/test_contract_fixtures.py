@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from fraudlens_api.schemas import (
@@ -40,3 +41,35 @@ def test_contract_fixture_round_trips_through_the_response_model(name: str) -> N
 
 def test_every_fixture_is_covered() -> None:
     assert {path.name for path in FIXTURES_DIR.glob("*.json")} == set(FIXTURE_MODELS)
+
+
+def test_generated_openapi_declares_core_api_responses(client: TestClient) -> None:
+    response = client.get("/api/openapi.json")
+
+    assert response.status_code == 200
+    document = response.json()
+    assert document["openapi"].startswith("3.1.")
+
+    expected_responses = {
+        ("/api/v1/health", "get", "200"): "Health",
+        ("/api/v1/model", "get", "200"): "ModelCard",
+        ("/api/v1/batches", "post", "201"): "BatchCreated",
+        ("/api/v1/batches/demo", "post", "201"): "BatchCreated",
+        ("/api/v1/batches/{batch_id}/summary", "get", "200"): "BatchSummary",
+        ("/api/v1/batches/{batch_id}/queue", "get", "200"): "QueuePage",
+        ("/api/v1/score", "post", "200"): "ScoreResponse",
+    }
+    for (path, method, status), schema_name in expected_responses.items():
+        operation = document["paths"][path][method]
+        schema = operation["responses"][status]["content"]["application/json"]["schema"]
+        assert schema["$ref"] == f"#/components/schemas/{schema_name}"
+
+    score_request = document["paths"]["/api/v1/score"]["post"]["requestBody"]
+    request_schema = score_request["content"]["application/json"]["schema"]
+    assert request_schema["$ref"] == "#/components/schemas/ScoreRequest"
+    assert (
+        "text/csv"
+        in document["paths"]["/api/v1/batches/{batch_id}/export"]["get"]["responses"]["200"][
+            "content"
+        ]
+    )
