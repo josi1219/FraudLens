@@ -14,7 +14,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "api:types": "openapi-typescript ../plan/contracts/api.openapi.yaml -o src/api/schema.d.ts"
+    "api:types": "openapi-typescript ../docs/api.openapi.yaml -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",

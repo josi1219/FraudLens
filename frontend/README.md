@@ -40,7 +40,7 @@ npm run format:check
 npm test
 ```
 
-Regenerate TypeScript API types when `plan/contracts/api.openapi.yaml` changes:
+Regenerate TypeScript API types when `docs/api.openapi.yaml` changes:
 
 ```powershell
 npm run api:types
@@ -53,12 +53,12 @@ npm run api:types
 - `src/features/upload/` — Upload & demo landing page (`/`) and contract error renderer.
 - `src/features/review/` — Review dashboard (`/batches/:batchId`), debounced slider, expected vs realized summary cards, sortable/paginated queue table, row detail drawer, CSV export, and expired batch view.
 - `src/features/model/` — Model card (`/model`) with evaluation metrics, Recharts curves, comparison tables, and limitations.
-- `src/components/` — Shared presentational primitives (`Banner`, `MetricCard`, `DataState`).
+- `src/components/` — Shared presentational primitives (`Banner`, `DataState`, `ErrorBlock`, `LoadingBlock`).
 - `src/lib/` — Number/time formatting (`format.ts`), constants, debounce/title hooks, and download helpers.
 - `src/mocks/` — Contract fixtures and MSW handlers for browser mock mode and Vitest.
 
 ## Key decisions
 
 - **No cost math in the browser**: changing the review-cost slider debounces for 250 ms and re-queries `/summary` and `/queue`; previous data remains visible during refreshes.
-- **Generated contract types**: `src/api/schema.d.ts` is generated from `plan/contracts/api.openapi.yaml` and committed so Docker builds stay self-contained inside `frontend/`.
+- **Generated contract types**: `src/api/schema.d.ts` is generated from `docs/api.openapi.yaml` and committed so Docker builds stay self-contained inside `frontend/`.
 - **Single formatting module**: every currency, rate, probability, and elapsed-time value (`Day N HH:MM`) passes through `src/lib/format.ts`.

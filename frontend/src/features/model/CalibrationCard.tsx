@@ -24,6 +24,9 @@ function asNumber(value: unknown): number {
 }
 
 export function CalibrationCard({ points }: CalibrationCardProps) {
+  const sortedPoints = [...points].sort(
+    (left, right) => left.mean_predicted - right.mean_predicted,
+  );
   const data = [
     {
       mean_predicted: 0,
@@ -31,7 +34,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
       fraction_positive: null as number | null,
       count: null as number | null,
     },
-    ...points.map((point) => ({
+    ...sortedPoints.map((point) => ({
       mean_predicted: point.mean_predicted,
       perfect: point.mean_predicted,
       fraction_positive: point.fraction_positive as number | null,
@@ -119,7 +122,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
               isAnimationActive={false}
             />
             <Line
-              type="monotone"
+              type="linear"
               dataKey="fraction_positive"
               name="Observed positive rate"
               stroke="#111214"

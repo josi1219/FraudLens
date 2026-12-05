@@ -83,7 +83,8 @@ training data is not required.
 Each accepts `-Area ml`, `-Area backend`, or `-Area frontend` to run a single
 area. See [deployment](docs/deployment.md) for Docker and Render instructions.
 The [interview notes](docs/talking-points.md) summarize the technical story
-and known trade-offs.
+and known trade-offs. The public [API schema](docs/api.openapi.yaml) and
+[decision-cost rules](docs/domain-rules.md) document the integration contract.
 
 ## Design
 

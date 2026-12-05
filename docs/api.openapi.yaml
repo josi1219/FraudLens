@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   summary: Score card transactions for fraud and build a cost-optimised review queue.
   description: >
-    Contract-first API. This file is the single source of truth for the backend
-    and the frontend. Change rules are in plan/contracts/README.md.
+    API schema used by the running FastAPI service and generated frontend
+    types. Cost and CSV behavior is documented in domain-rules.md.
 servers:
   - url: /
 tags:
@@ -58,7 +58,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: CSV file following plan/contracts/domain-rules.md.
+                  description: CSV file following domain-rules.md.
       responses:
         '201':
           description: The batch was scored and stored in memory.
@@ -140,7 +140,7 @@ paths:
         '200':
           description: >
             CSV sorted by expected_loss descending. Columns are listed in
-            plan/contracts/domain-rules.md.
+            domain-rules.md.
           headers:
             Content-Disposition:
               description: Attachment named flagged_transactions.csv.

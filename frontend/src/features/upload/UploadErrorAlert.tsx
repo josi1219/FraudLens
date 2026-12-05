@@ -14,6 +14,7 @@ const ERROR_TITLES: Record<ErrorCode, string> = {
   file_too_large: 'File exceeds size limit',
   too_many_rows: 'Too many transactions',
   batch_not_found: 'Batch not found',
+  not_found: 'Endpoint not found',
   validation_error: 'Validation error',
   internal_error: 'Server error',
 };

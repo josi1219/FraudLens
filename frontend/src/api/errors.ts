@@ -42,6 +42,7 @@ const VALID_ERROR_CODES: ReadonlySet<string> = new Set<ErrorCode>([
   'file_too_large',
   'too_many_rows',
   'batch_not_found',
+  'not_found',
   'validation_error',
   'internal_error',
 ]);

@@ -26,3 +26,6 @@ test-results/
 .idea/
 .vscode/
 *.log
+
+/plan/
+/PROJECT_HANDOFF.md

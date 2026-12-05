@@ -147,6 +147,11 @@ describe('UploadPage', () => {
       message: 'File exceeds the 20000 row limit.',
     },
     {
+      code: 'not_found',
+      status: 404,
+      message: 'Route not found.',
+    },
+    {
       code: 'validation_error',
       status: 422,
       message: 'Request parameter validation failed.',

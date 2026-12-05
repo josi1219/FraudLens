@@ -23,6 +23,11 @@ function asNumber(value: unknown): number {
 }
 
 export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
+  const sortedPoints = [...points].sort(
+    (left, right) =>
+      left.recall - right.recall || right.precision - left.precision,
+  );
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
@@ -38,7 +43,7 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
           initialDimension={{ width: 500, height: 256 }}
         >
           <AreaChart
-            data={points}
+            data={sortedPoints}
             margin={{ top: 8, right: 12, bottom: 16, left: 0 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e0" />
@@ -74,7 +79,7 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
               }
             />
             <Area
-              type="monotone"
+              type="linear"
               dataKey="precision"
               stroke="#316a65"
               strokeWidth={2}

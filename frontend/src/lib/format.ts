@@ -112,6 +112,9 @@ export function formatFeatureValue(feature: string, value: number): string {
   if (feature === 'Time') {
     return formatElapsedTime(value);
   }
+  if (feature === 'hour_of_day') {
+    return formatInteger(value);
+  }
   return formatDecimal(value, 2);
 }
 

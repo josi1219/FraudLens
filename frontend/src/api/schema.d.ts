@@ -170,7 +170,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "invalid_file" | "empty_file" | "missing_columns" | "invalid_values" | "file_too_large" | "too_many_rows" | "batch_not_found" | "validation_error" | "internal_error";
+                code: "invalid_file" | "empty_file" | "missing_columns" | "invalid_values" | "file_too_large" | "too_many_rows" | "batch_not_found" | "not_found" | "validation_error" | "internal_error";
                 message: string;
                 details?: {
                     /** @description 1-based data row number in the uploaded file. */
@@ -514,7 +514,7 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description CSV file following plan/contracts/domain-rules.md.
+                     * @description CSV file following domain-rules.md.
                      */
                     file: string;
                 };
@@ -626,7 +626,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description CSV sorted by expected_loss descending. Columns are listed in plan/contracts/domain-rules.md. */
+            /** @description CSV sorted by expected_loss descending. Columns are listed in domain-rules.md. */
             200: {
                 headers: {
                     /** @description Attachment named flagged_transactions.csv. */

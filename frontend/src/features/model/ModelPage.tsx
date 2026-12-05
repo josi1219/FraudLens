@@ -72,7 +72,7 @@ export function ModelPage() {
         </h1>
         <p className="mt-1 text-sm leading-6 text-slate-600">
           {modelCard.metadata.algorithm} — calibrated fraud probability model
-          evaluated once on the chronological test split.
+          evaluated on the chronological test split.
         </p>
       </section>
 

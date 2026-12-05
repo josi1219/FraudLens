@@ -91,6 +91,7 @@ describe('formatFeatureValue', () => {
   it('formats Amount as USD, Time as elapsed time, and PCA features to 2 decimals', () => {
     expect(formatFeatureValue('Amount', 1250)).toBe('$1,250.00');
     expect(formatFeatureValue('Time', 50580)).toBe('Day 1 14:03');
+    expect(formatFeatureValue('hour_of_day', 14)).toBe('14');
     expect(formatFeatureValue('V14', -9.523)).toBe('-9.52');
   });
 });
