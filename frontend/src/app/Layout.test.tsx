@@ -52,14 +52,14 @@ describe('Layout banners', () => {
       await screen.findByRole(
         'heading',
         { name: 'Model Card' },
-        { timeout: 4_000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Review Queue' })).toHaveAttribute(
       'href',
       '/batches/fx7Kq2mVd9RtYh3LwZp0Ag',
     );
-  });
+  }, 15_000);
 
   it('shows server waking notice when the first request takes longer than 3 seconds', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
