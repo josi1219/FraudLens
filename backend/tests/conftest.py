@@ -10,8 +10,7 @@ from fraudlens_ml.stub import build_stub_artifacts
 from fraudlens_api.app import create_app
 from fraudlens_api.settings import Settings
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-FIXTURES_DIR = REPO_ROOT / "plan" / "contracts" / "fixtures"
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 ClientFactory = Callable[..., TestClient]
 

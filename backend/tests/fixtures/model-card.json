@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "model_version": "0.0.0-fixture",
+    "is_stub": true,
+    "trained_at": "2026-11-28T09:00:00Z",
+    "algorithm": "LightGBM gradient boosted trees",
+    "calibration_method": "sigmoid",
+    "dataset": {
+      "name": "Credit Card Fraud Detection (Worldline and ULB)",
+      "source_url": "https://www.openml.org/d/1597",
+      "rows_raw": 284807,
+      "duplicates_removed": 1081,
+      "rows_after_dedup": 283726,
+      "fraud_count": 473,
+      "fraud_rate": 0.001667
+    },
+    "split": {
+      "strategy": "chronological",
+      "train": { "rows": 198608, "fraud_count": 330, "time_start": 0, "time_end": 120900 },
+      "validation": { "rows": 42559, "fraud_count": 72, "time_start": 120900, "time_end": 146800 },
+      "test": { "rows": 42559, "fraud_count": 71, "time_start": 146800, "time_end": 172792 }
+    },
+    "input_columns": [
+      "Time", "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10",
+      "V11", "V12", "V13", "V14", "V15", "V16", "V17", "V18", "V19", "V20",
+      "V21", "V22", "V23", "V24", "V25", "V26", "V27", "V28", "Amount"
+    ],
+    "model_features": [
+      "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10",
+      "V11", "V12", "V13", "V14", "V15", "V16", "V17", "V18", "V19", "V20",
+      "V21", "V22", "V23", "V24", "V25", "V26", "V27", "V28", "Amount"
+    ],
+    "default_review_cost": 5,
+    "random_seed": 42,
+    "data_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "library_versions": {
+      "python": "3.13",
+      "scikit-learn": "0.0",
+      "lightgbm": "0.0"
+    },
+    "limitations": [
+      "Features V1 to V28 are anonymised PCA components, so explanations name components, not business concepts.",
+      "Two days of 2013 European card transactions with few fraud cases. Metrics carry wide uncertainty.",
+      "No drift handling or retraining. This is a demonstration, not a production system."
+    ]
+  },
+  "metrics": {
+    "evaluation_split": "test",
+    "average_precision": { "value": 0.78, "ci_low": 0.68, "ci_high": 0.86, "bootstrap_samples": 1000 },
+    "roc_auc": 0.97,
+    "brier_score": { "uncalibrated": 0.0021, "calibrated": 0.0004 },
+    "model_comparison": [
+      { "model": "logistic_regression", "selected": false, "validation_average_precision": 0.62, "test_average_precision": 0.66 },
+      { "model": "lightgbm", "selected": true, "validation_average_precision": 0.8, "test_average_precision": 0.78 }
+    ],
+    "precision_recall_curve": [
+      { "recall": 0.0, "precision": 1.0 },
+      { "recall": 0.3, "precision": 0.97 },
+      { "recall": 0.55, "precision": 0.92 },
+      { "recall": 0.72, "precision": 0.84 },
+      { "recall": 0.85, "precision": 0.55 },
+      { "recall": 1.0, "precision": 0.02 }
+    ],
+    "calibration_curve": [
+      { "mean_predicted": 0.001, "fraction_positive": 0.0008, "count": 38200 },
+      { "mean_predicted": 0.05, "fraction_positive": 0.04, "count": 2400 },
+      { "mean_predicted": 0.3, "fraction_positive": 0.27, "count": 900 },
+      { "mean_predicted": 0.7, "fraction_positive": 0.74, "count": 520 },
+      { "mean_predicted": 0.95, "fraction_positive": 0.93, "count": 539 }
+    ],
+    "feature_importance": [
+      { "feature": "V14", "mean_abs_contribution": 1.42 },
+      { "feature": "V4", "mean_abs_contribution": 0.61 },
+      { "feature": "V12", "mean_abs_contribution": 0.55 },
+      { "feature": "V10", "mean_abs_contribution": 0.38 },
+      { "feature": "Amount", "mean_abs_contribution": 0.12 }
+    ],
+    "policy_comparison": {
+      "review_cost": 5,
+      "baseline_loss": 7413.62,
+      "policies": [
+        {
+          "policy": "flag_nothing",
+          "description": "Review nothing and absorb every fraud.",
+          "flagged_count": 0,
+          "caught_fraud_count": 0,
+          "missed_fraud_count": 71,
+          "precision": null,
+          "recall": 0.0,
+          "policy_loss": 7413.62,
+          "net_savings": 0.0
+        },
+        {
+          "policy": "amount_rule",
+          "description": "Flag transactions at or above an amount fitted on validation.",
+          "flagged_count": 150,
+          "caught_fraud_count": 18,
+          "missed_fraud_count": 53,
+          "precision": 0.12,
+          "recall": 0.253521,
+          "policy_loss": 5240.12,
+          "net_savings": 2173.5
+        },
+        {
+          "policy": "probability_rule",
+          "description": "Flag transactions at or above a probability fitted on validation.",
+          "flagged_count": 64,
+          "caught_fraud_count": 52,
+          "missed_fraud_count": 19,
+          "precision": 0.8125,
+          "recall": 0.732394,
+          "policy_loss": 1100.45,
+          "net_savings": 6313.17
+        },
+        {
+          "policy": "expected_loss_rule",
+          "description": "Flag when probability times amount reaches the review cost.",
+          "flagged_count": 58,
+          "caught_fraud_count": 51,
+          "missed_fraud_count": 20,
+          "precision": 0.87931,
+          "recall": 0.71831,
+          "policy_loss": 980.3,
+          "net_savings": 6433.32
+        }
+      ]
+    },
+    "cost_sweep": [
+      { "review_cost": 1, "net_savings": { "amount_rule": 2605.1, "probability_rule": 6890.25, "expected_loss_rule": 6902.4 } },
+      { "review_cost": 5, "net_savings": { "amount_rule": 2173.5, "probability_rule": 6313.17, "expected_loss_rule": 6433.32 } },
+      { "review_cost": 25, "net_savings": { "amount_rule": 1204.3, "probability_rule": 5320.8, "expected_loss_rule": 5388.15 } },
+      { "review_cost": 100, "net_savings": { "amount_rule": 0.0, "probability_rule": 3902.6, "expected_loss_rule": 3955.35 } }
+    ]
+  }
+}

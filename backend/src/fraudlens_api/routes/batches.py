@@ -52,7 +52,11 @@ def get_batch_queue(
     return services.batches.queue(batch_id, review_cost, page, page_size, sort_by, order)
 
 
-@router.get("/batches/{batch_id}/export")
+@router.get(
+    "/batches/{batch_id}/export",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}},
+)
 def export_batch_queue(
     batch_id: str, services: ServicesDep, review_cost: ReviewCostQuery = DEFAULT_REVIEW_COST
 ) -> Response:
@@ -64,7 +68,12 @@ def export_batch_queue(
     )
 
 
-@router.get("/demo/sample.csv", tags=["demo"])
+@router.get(
+    "/demo/sample.csv",
+    tags=["demo"],
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}},
+)
 def get_demo_sample_csv(services: ServicesDep) -> Response:
     return Response(
         services.demo_csv,
