@@ -28,7 +28,7 @@ export function FeatureImportanceCard({
   const data = features.slice(0, 12);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
         Global feature importance
       </h2>
@@ -48,19 +48,23 @@ export function FeatureImportanceCard({
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#e2e8f0"
+              stroke="#e4e4e0"
               horizontal={false}
             />
             <XAxis
               type="number"
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 2)}
             />
             <YAxis
               type="category"
               dataKey="feature"
-              width={56}
-              tick={{ fontSize: 11, fill: '#334155', fontFamily: 'monospace' }}
+              width={88}
+              tick={{
+                fontSize: 11,
+                fill: '#3c3d39',
+                fontFamily: 'JetBrains Mono',
+              }}
             />
             <Tooltip
               formatter={(val) => [
@@ -70,7 +74,7 @@ export function FeatureImportanceCard({
             />
             <Bar
               dataKey="mean_abs_contribution"
-              fill="#0f172a"
+              fill="#316a65"
               radius={[0, 4, 4, 0]}
               isAnimationActive={false}
             />

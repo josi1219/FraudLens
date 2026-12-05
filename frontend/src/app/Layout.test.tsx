@@ -1,7 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Health } from '../api/types';
+import modelCardFixture from '../mocks/fixtures/model-card.json';
 import { server } from '../mocks/server';
 import { renderWithRouter } from '../test/renderWithRouter';
 
@@ -34,6 +36,31 @@ describe('Layout banners', () => {
     expect(screen.queryByTestId('stub-model-banner')).not.toBeInTheDocument();
   });
 
+  it('keeps the active batch link when navigating to the model card', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(['/batches/fx7Kq2mVd9RtYh3LwZp0Ag']);
+
+    await screen.findByTestId('card-transactions');
+    const queueLink = screen.getByRole('link', { name: 'Review Queue' });
+    expect(queueLink).toHaveAttribute(
+      'href',
+      '/batches/fx7Kq2mVd9RtYh3LwZp0Ag',
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Model Card' }));
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Model Card' },
+        { timeout: 4_000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review Queue' })).toHaveAttribute(
+      'href',
+      '/batches/fx7Kq2mVd9RtYh3LwZp0Ag',
+    );
+  });
+
   it('shows server waking notice when the first request takes longer than 3 seconds', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -51,6 +78,10 @@ describe('Layout banners', () => {
           model_is_stub: false,
         };
         return HttpResponse.json(body);
+      }),
+      http.get('/api/v1/model', async () => {
+        await gate;
+        return HttpResponse.json(modelCardFixture);
       }),
     );
 

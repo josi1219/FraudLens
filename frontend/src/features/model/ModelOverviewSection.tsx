@@ -1,6 +1,5 @@
 import { ExternalLink } from 'lucide-react';
 import type { ModelCard } from '../../api/types';
-import { MetricCard } from '../../components/MetricCard';
 import {
   formatDecimal,
   formatElapsedTime,
@@ -37,38 +36,54 @@ export function ModelOverviewSection({ modelCard }: ModelOverviewSectionProps) {
     <div className="space-y-6">
       <section
         aria-label="Model evaluation summary"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-4 sm:divide-y-0"
       >
-        <MetricCard
-          label="Average precision (test)"
-          value={formatDecimal(ap.value, 3)}
-          sublabel={`95% CI [${formatDecimal(ap.ci_low, 3)}, ${formatDecimal(ap.ci_high, 3)}] · ${formatInteger(ap.bootstrap_samples)} samples`}
-          tone="accent"
-          testId="model-ap-card"
-        />
-        <MetricCard
-          label="Brier score (calibrated)"
-          value={formatDecimal(brier.calibrated, 4)}
-          sublabel={`Uncalibrated ${formatDecimal(brier.uncalibrated, 4)}`}
-          tone="positive"
-          testId="model-brier-card"
-        />
-        <MetricCard
-          label="ROC-AUC (reference only)"
-          value={formatDecimal(rocAuc, 3)}
-          sublabel="Reported for reference only — not used for decisions"
-          testId="model-roc-card"
-        />
-        <MetricCard
-          label="Dataset fraud rate"
-          value={formatPercent(dataset.fraud_rate, 2)}
-          sublabel={`${formatInteger(dataset.fraud_count)} frauds in ${formatInteger(dataset.rows_after_dedup)} deduped rows`}
-          testId="model-fraud-rate-card"
-        />
+        <div data-testid="model-ap-card" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">Average precision · test</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
+            {formatDecimal(ap.value, 3)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            95% CI [{formatDecimal(ap.ci_low, 3)},{' '}
+            {formatDecimal(ap.ci_high, 3)}] ·{' '}
+            {formatInteger(ap.bootstrap_samples)} samples
+          </p>
+        </div>
+        <div data-testid="model-brier-card" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">Brier · calibrated</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-emerald-700 tabular-nums">
+            {formatDecimal(brier.calibrated, 6)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Uncalibrated {formatDecimal(brier.uncalibrated, 6)}
+          </p>
+        </div>
+        <div data-testid="model-roc-card" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">ROC-AUC · reference only</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
+            {formatDecimal(rocAuc, 3)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Not used for model decisions
+          </p>
+        </div>
+        <div
+          data-testid="model-fraud-rate-card"
+          className="min-w-0 p-3.5 sm:p-4"
+        >
+          <p className="text-xs text-slate-500">Dataset fraud rate</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
+            {formatPercent(dataset.fraud_rate, 2)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {formatInteger(dataset.fraud_count)} /{' '}
+            {formatInteger(dataset.rows_after_dedup)} transactions
+          </p>
+        </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
           <h2 className="text-sm font-semibold text-slate-900">
             Artifact & training metadata
           </h2>
@@ -125,7 +140,7 @@ export function ModelOverviewSection({ modelCard }: ModelOverviewSectionProps) {
           </dl>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
@@ -189,6 +204,11 @@ export function ModelOverviewSection({ modelCard }: ModelOverviewSectionProps) {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            Split boundaries were chosen using fraud counts in both validation
+            and test windows, so the test split is not fully independent of
+            label-based design decisions.
+          </p>
         </div>
       </section>
     </div>

@@ -13,14 +13,14 @@ export function LoadingBlock({
     <div
       role="status"
       aria-live="polite"
-      className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
+      className="rounded-lg border border-slate-200 bg-white p-5 shadow-none"
     >
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm font-medium text-slate-700">{label}</p>
         <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-800" />
       </div>
       {isWaking ? (
-        <p className="mt-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-900">
+        <p className="mt-2 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900">
           Waking up the server, free hosting sleeps when idle.
         </p>
       ) : null}

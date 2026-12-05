@@ -3,15 +3,13 @@ import { formatInteger } from '../../lib/format';
 
 export function SchemaInfoSection() {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
+    <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
         Expected CSV schema and limits
       </h2>
       <div className="mt-4 grid gap-6 text-sm md:grid-cols-3">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-            Required columns
-          </p>
+          <p className="text-xs font-medium text-slate-700">Required columns</p>
           <ul className="mt-2 space-y-1.5 text-slate-600">
             <li>
               <span className="font-mono text-xs font-medium text-slate-900">
@@ -39,7 +37,7 @@ export function SchemaInfoSection() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          <p className="text-xs font-medium text-slate-700">
             Optional label column
           </p>
           <p className="mt-2 text-slate-600">
@@ -55,7 +53,7 @@ export function SchemaInfoSection() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          <p className="text-xs font-medium text-slate-700">
             Limits &amp; privacy
           </p>
           <ul className="mt-2 space-y-1.5 text-slate-600">

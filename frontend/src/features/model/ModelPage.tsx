@@ -17,10 +17,7 @@ export function ModelPage() {
     return (
       <div className="space-y-6">
         <section>
-          <p className="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
-            Model card & evaluation
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Model Card
           </h1>
         </section>
@@ -46,7 +43,7 @@ export function ModelPage() {
             <button
               type="button"
               onClick={() => void modelCardQuery.refetch()}
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+              className="rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-800"
             >
               Retry
             </button>
@@ -70,13 +67,10 @@ export function ModelPage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
-          Model card & evaluation
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           Model Card
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm leading-6 text-slate-600">
           {modelCard.metadata.algorithm} — calibrated fraud probability model
           evaluated once on the chronological test split.
         </p>
@@ -91,7 +85,7 @@ export function ModelPage() {
       <section
         aria-label="Model limitations"
         data-testid="model-limitations"
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+        className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none"
       >
         <h2 className="text-sm font-semibold text-slate-900">
           Known limitations

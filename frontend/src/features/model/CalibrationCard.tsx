@@ -46,7 +46,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
         Calibration curve (test)
       </h2>
@@ -64,27 +64,27 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
             data={data}
             margin={{ top: 8, right: 12, bottom: 16, left: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e0" />
             <XAxis
               type="number"
               dataKey="mean_predicted"
               domain={[0, 1]}
               ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
               label={{
                 value: 'Mean predicted probability',
                 position: 'insideBottom',
                 offset: -8,
                 fontSize: 11,
-                fill: '#475569',
+                fill: '#5e5f5a',
               }}
             />
             <YAxis
               type="number"
               domain={[0, 1]}
               ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
             />
             <Tooltip
@@ -113,7 +113,7 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
               type="linear"
               dataKey="perfect"
               name="Ideal calibration"
-              stroke="#94a3b8"
+              stroke="#a7a7a1"
               strokeDasharray="4 4"
               dot={false}
               isAnimationActive={false}
@@ -122,9 +122,9 @@ export function CalibrationCard({ points }: CalibrationCardProps) {
               type="monotone"
               dataKey="fraction_positive"
               name="Observed positive rate"
-              stroke="#0f172a"
+              stroke="#111214"
               strokeWidth={2}
-              dot={{ r: 3.5, fill: '#0f172a' }}
+              dot={{ r: 3.5, fill: '#111214' }}
               connectNulls={false}
               isAnimationActive={false}
             />

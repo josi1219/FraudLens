@@ -24,7 +24,7 @@ function asNumber(value: unknown): number {
 
 export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
         Precision-recall curve (test)
       </h2>
@@ -41,27 +41,27 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
             data={points}
             margin={{ top: 8, right: 12, bottom: 16, left: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e0" />
             <XAxis
               type="number"
               dataKey="recall"
               domain={[0, 1]}
               ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
               label={{
                 value: 'Recall',
                 position: 'insideBottom',
                 offset: -8,
                 fontSize: 11,
-                fill: '#475569',
+                fill: '#5e5f5a',
               }}
             />
             <YAxis
               type="number"
               domain={[0, 1]}
               ticks={[0, 0.2, 0.4, 0.6, 0.8, 1]}
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatDecimal(asNumber(val), 1)}
             />
             <Tooltip
@@ -76,9 +76,9 @@ export function PrecisionRecallCard({ points }: PrecisionRecallCardProps) {
             <Area
               type="monotone"
               dataKey="precision"
-              stroke="#4f46e5"
+              stroke="#316a65"
               strokeWidth={2}
-              fill="#e0e7ff"
+              fill="#dceae8"
               fillOpacity={0.6}
               isAnimationActive={false}
             />

@@ -18,7 +18,7 @@ export function ErrorBlock({
     <div
       role="alert"
       data-testid={testId}
-      className="rounded-xl border border-rose-200 bg-white p-6 shadow-2xs"
+      className="rounded-lg border border-rose-200 bg-white p-5 shadow-none"
     >
       <div className="flex items-start gap-3">
         <AlertCircle

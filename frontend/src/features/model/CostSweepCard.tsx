@@ -3,6 +3,7 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -32,7 +33,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
   }));
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 shadow-none">
       <h2 className="text-sm font-semibold text-slate-900">
         Net savings vs review cost
       </h2>
@@ -49,21 +50,27 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
             data={data}
             margin={{ top: 8, right: 12, bottom: 16, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e0" />
+            <ReferenceLine y={0} stroke="#d3d3cf" strokeDasharray="3 3" />
             <XAxis
               dataKey="review_cost"
-              tick={{ fontSize: 11, fill: '#64748b' }}
-              tickFormatter={(val) => formatWholeMoney(asNumber(val))}
+              tick={{ fontSize: 11, fill: '#777871' }}
+              tickFormatter={(val) => {
+                const numeric = asNumber(val);
+                return numeric < 1
+                  ? formatMoney(numeric)
+                  : formatWholeMoney(numeric);
+              }}
               label={{
                 value: 'Review cost (USD)',
                 position: 'insideBottom',
                 offset: -8,
                 fontSize: 11,
-                fill: '#475569',
+                fill: '#5e5f5a',
               }}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: '#777871' }}
               tickFormatter={(val) => formatWholeMoney(asNumber(val))}
             />
             <Tooltip
@@ -84,7 +91,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               type="monotone"
               dataKey="expected_loss_rule"
               name="Expected-loss rule"
-              stroke="#059669"
+              stroke="#15803d"
               strokeWidth={2.5}
               dot={{ r: 3 }}
               isAnimationActive={false}
@@ -93,7 +100,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               type="monotone"
               dataKey="probability_rule"
               name="Probability cutoff"
-              stroke="#0284c7"
+              stroke="#4b7771"
               strokeWidth={2}
               dot={{ r: 3 }}
               isAnimationActive={false}
@@ -102,7 +109,7 @@ export function CostSweepCard({ sweep }: CostSweepCardProps) {
               type="monotone"
               dataKey="amount_rule"
               name="Amount cutoff"
-              stroke="#94a3b8"
+              stroke="#a7a7a1"
               strokeDasharray="4 4"
               strokeWidth={2}
               dot={{ r: 3 }}

@@ -22,6 +22,26 @@ describe('UploadPage', () => {
     );
   });
 
+  it('shows live model status and a collapsible score request preview', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(['/']);
+
+    expect(
+      await screen.findByText('LightGBM gradient boosted trees'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Test AP')).toBeInTheDocument();
+    const preview = screen.getByText('Preview the POST /api/v1/score request');
+    expect(preview.closest('details')).not.toHaveAttribute('open');
+
+    await user.click(preview);
+
+    expect(
+      screen.getByText(/curl -X POST \/api\/v1\/score/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/"review_cost": 5/)).toHaveLength(2);
+    expect(screen.getAllByText(/"V28": 0/)).toHaveLength(2);
+  });
+
   it('uploads a valid CSV and navigates to review dashboard', async () => {
     let sawMultipartRequest = false;
     server.use(

@@ -3,6 +3,7 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Loader2,
   Play,
   UploadCloud,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { API_DOCS_URL, DEMO_SAMPLE_CSV_URL } from '../../api/batches';
 import {
   useCreateDemoBatchMutation,
   useDownloadDemoSampleMutation,
+  useModelCardQuery,
   useUploadBatchMutation,
 } from '../../api/queries';
 import type { BatchCreated } from '../../api/types';
@@ -25,10 +27,27 @@ import { useServerWaking } from '../../api/wakeTracker';
 import { saveBatchMeta } from '../../lib/batchMeta';
 import { MAX_UPLOAD_MB, MAX_UPLOAD_ROWS } from '../../lib/constants';
 import { triggerBlobDownload } from '../../lib/download';
-import { formatInteger } from '../../lib/format';
+import { formatDecimal, formatInteger } from '../../lib/format';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { SchemaInfoSection } from './SchemaInfoSection';
 import { UploadErrorAlert } from './UploadErrorAlert';
+
+const SCORE_REQUEST_EXAMPLE = JSON.stringify(
+  {
+    review_cost: 5,
+    transactions: [
+      {
+        Time: 1234,
+        ...Object.fromEntries(
+          Array.from({ length: 28 }, (_, index) => [`V${index + 1}`, 0]),
+        ),
+        Amount: 50,
+      },
+    ],
+  },
+  null,
+  2,
+);
 
 export function UploadPage() {
   useDocumentTitle('Upload & Demo');
@@ -40,6 +59,7 @@ export function UploadPage() {
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
   const isWaking = useServerWaking();
+  const modelCardQuery = useModelCardQuery();
   const demoMutation = useCreateDemoBatchMutation();
   const uploadMutation = useUploadBatchMutation();
   const sampleCsvMutation = useDownloadDemoSampleMutation();
@@ -111,33 +131,67 @@ export function UploadPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <section className="max-w-3xl">
-        <p className="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
-          Cost-optimised fraud triage
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+    <div className="space-y-6">
+      <section className="max-w-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
           Upload transactions and get a cost-optimised review queue, with a
           reason for every flag.
         </h1>
-        <p className="mt-3 text-base text-slate-600">
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">
           FraudLens scores every transaction with calibrated probabilities and
           flags an item only when{' '}
-          <span className="font-mono text-sm text-slate-800">
+          <span className="font-mono text-sm text-slate-800 tabular-nums">
             fraud_probability × amount ≥ review_cost
           </span>
           .
         </p>
       </section>
 
+      <section
+        aria-label="Live model status"
+        aria-live="polite"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-slate-200 py-2.5 text-xs"
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            modelCardQuery.data?.metadata.is_stub
+              ? 'bg-amber-500'
+              : 'bg-emerald-600'
+          }`}
+          aria-hidden="true"
+        />
+        {modelCardQuery.data ? (
+          <>
+            <span className="font-medium text-slate-800">
+              {modelCardQuery.data.metadata.algorithm}
+            </span>
+            <span className="font-mono text-slate-600 tabular-nums">
+              v{modelCardQuery.data.metadata.model_version}
+            </span>
+            <span className="text-slate-500">
+              Test AP{' '}
+              <span className="font-mono text-slate-800 tabular-nums">
+                {formatDecimal(
+                  modelCardQuery.data.metrics.average_precision.value,
+                  3,
+                )}
+              </span>
+            </span>
+          </>
+        ) : modelCardQuery.isError ? (
+          <span className="text-rose-700">
+            Model status unavailable: {modelCardQuery.error.message}
+          </span>
+        ) : (
+          <span className="text-slate-500">Checking live model status…</span>
+        )}
+      </section>
+
       {activeError ? <UploadErrorAlert error={activeError} /> : null}
 
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-              Instant walkthrough
-            </div>
             <h2 className="mt-3 text-lg font-semibold text-slate-900">
               Try with bundled card transactions
             </h2>
@@ -155,22 +209,29 @@ export function UploadPage() {
               data-testid="load-demo-button"
               onClick={handleLoadDemo}
               disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              aria-busy={demoMutation.isPending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
-              <Play className="h-4 w-4" aria-hidden="true" />
+              {demoMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Play className="h-4 w-4" aria-hidden="true" />
+              )}
               {demoMutation.isPending
                 ? 'Scoring demo data...'
                 : 'Load demo data'}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {!demoMutation.isPending ? (
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              ) : null}
             </button>
 
             {demoMutation.isPending && isWaking ? (
-              <p className="text-center text-xs font-medium text-sky-800">
+              <p className="text-center text-xs font-medium text-indigo-800">
                 Waking up the server, free hosting sleeps when idle.
               </p>
             ) : null}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs text-slate-600">
               <a
                 href={DEMO_SAMPLE_CSV_URL}
                 download="demo_batch.csv"
@@ -207,7 +268,7 @@ export function UploadPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-slate-900">
               Upload a transaction CSV
@@ -221,16 +282,24 @@ export function UploadPage() {
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
+            aria-busy={uploadMutation.isPending}
             className={`mt-4 flex min-h-48 flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
               isDragging
                 ? 'border-indigo-500 bg-indigo-50/70'
                 : 'border-slate-300 bg-slate-50/60 hover:border-slate-400'
             }`}
           >
-            <UploadCloud
-              className="h-8 w-8 text-slate-400"
-              aria-hidden="true"
-            />
+            {uploadMutation.isPending ? (
+              <Loader2
+                className="h-8 w-8 animate-spin text-indigo-700"
+                aria-hidden="true"
+              />
+            ) : (
+              <UploadCloud
+                className="h-8 w-8 text-slate-400"
+                aria-hidden="true"
+              />
+            )}
             <p className="mt-3 text-sm font-medium text-slate-800">
               {uploadMutation.isPending
                 ? `Scoring ${selectedFileName ?? 'CSV'}...`
@@ -241,7 +310,7 @@ export function UploadPage() {
             </p>
 
             {uploadMutation.isPending && isWaking ? (
-              <p className="mt-2 text-xs font-medium text-sky-800">
+              <p className="mt-2 text-xs font-medium text-indigo-800">
                 Waking up the server, free hosting sleeps when idle.
               </p>
             ) : null}
@@ -261,7 +330,7 @@ export function UploadPage() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isSubmitting}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               <FileSpreadsheet
                 className="h-3.5 w-3.5 text-slate-500"
@@ -272,6 +341,26 @@ export function UploadPage() {
           </div>
         </div>
       </section>
+
+      <details className="rounded-lg border border-slate-200 bg-white">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-slate-700 marker:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+          Preview the POST /api/v1/score request
+        </summary>
+        <div className="grid gap-4 border-t border-slate-200 p-4 lg:grid-cols-2">
+          <div>
+            <h2 className="text-xs font-medium text-slate-600">cURL</h2>
+            <pre className="mt-2 overflow-x-auto rounded-md bg-slate-50 p-3 font-mono text-[11px] leading-5 text-slate-800 tabular-nums">
+              <code>{`curl -X POST /api/v1/score \\\n  -H "Content-Type: application/json" \\\n  --data '${SCORE_REQUEST_EXAMPLE}'`}</code>
+            </pre>
+          </div>
+          <div>
+            <h2 className="text-xs font-medium text-slate-600">JSON body</h2>
+            <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-slate-50 p-3 font-mono text-[11px] leading-5 text-slate-800 tabular-nums">
+              <code>{SCORE_REQUEST_EXAMPLE}</code>
+            </pre>
+          </div>
+        </div>
+      </details>
 
       <SchemaInfoSection />
     </div>

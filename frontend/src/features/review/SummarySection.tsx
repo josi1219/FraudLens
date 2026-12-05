@@ -1,5 +1,4 @@
 import type { BatchSummary } from '../../api/types';
-import { MetricCard } from '../../components/MetricCard';
 import { formatInteger, formatMoney, formatPercent } from '../../lib/format';
 
 interface SummarySectionProps {
@@ -22,47 +21,62 @@ export function SummarySection({ summary, isStale }: SummarySectionProps) {
       aria-label="Batch cost summary"
       className={`space-y-4 transition-opacity ${isStale ? 'opacity-75' : 'opacity-100'}`}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          label="Transactions"
-          value={formatInteger(summary.transaction_count)}
-          sublabel={`Total volume ${formatMoney(summary.total_amount)}`}
-          testId="card-transactions"
-        />
-        <MetricCard
-          label="Flagged for review"
-          value={formatInteger(summary.flagged_count)}
-          sublabel={`${formatPercent(summary.flagged_rate)} of batch`}
-          testId="card-flagged"
-        />
-        <MetricCard
-          label="Flagged volume"
-          value={formatMoney(summary.flagged_amount)}
-          sublabel={`of ${formatMoney(summary.total_amount)} total`}
-          testId="card-flagged-amount"
-        />
-        <MetricCard
-          label="Expected net savings"
-          value={formatMoney(expected.net_savings)}
-          sublabel="Model estimate vs flag nothing"
-          tone={expectedTone}
-          testId="card-expected-savings"
-        />
+      <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-4 sm:divide-y-0">
+        <div data-testid="card-transactions" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">Transactions</p>
+          <p className="mt-1 font-mono text-lg font-medium text-slate-900 tabular-nums sm:text-xl">
+            {formatInteger(summary.transaction_count)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Volume {formatMoney(summary.total_amount)}
+          </p>
+        </div>
+        <div data-testid="card-flagged" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">Flagged for review</p>
+          <p className="mt-1 font-mono text-lg font-medium text-rose-700 tabular-nums sm:text-xl">
+            {formatInteger(summary.flagged_count)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {formatPercent(summary.flagged_rate)} of batch
+          </p>
+        </div>
+        <div data-testid="card-flagged-amount" className="min-w-0 p-3.5 sm:p-4">
+          <p className="text-xs text-slate-500">Flagged volume</p>
+          <p className="mt-1 font-mono text-lg font-medium text-slate-900 tabular-nums sm:text-xl">
+            {formatMoney(summary.flagged_amount)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            of {formatMoney(summary.total_amount)} total
+          </p>
+        </div>
+        <div
+          data-testid="card-expected-savings"
+          className={`min-w-0 p-3.5 sm:p-4 ${
+            expectedTone === 'positive' ? 'bg-emerald-50/50' : ''
+          }`}
+        >
+          <p className="text-xs text-slate-600">Expected net savings</p>
+          <p
+            className={`mt-1 font-mono text-xl font-semibold tabular-nums sm:text-2xl ${
+              expectedTone === 'positive' ? 'text-emerald-700' : 'text-rose-700'
+            }`}
+          >
+            {formatMoney(expected.net_savings)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Model estimate vs flag nothing
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div
           data-testid="panel-expected-costs"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+          className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Expected costs (model estimate)
-            </h2>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-              Always available
-            </span>
-          </div>
+          <h2 className="text-sm font-semibold text-slate-900">
+            Expected costs
+          </h2>
           <p className="mt-1 text-xs text-slate-500">
             Estimated from calibrated probabilities at{' '}
             {formatMoney(summary.review_cost)} per manual review.
@@ -104,7 +118,7 @@ export function SummarySection({ summary, isStale }: SummarySectionProps) {
 
         <div
           data-testid="panel-realized-costs"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+          className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-slate-900">
@@ -123,6 +137,11 @@ export function SummarySection({ summary, isStale }: SummarySectionProps) {
 
           {realized !== null ? (
             <>
+              <p className="mt-1 text-[11px] leading-5 text-slate-500">
+                Transactions below the expected-loss cutoff are skipped when
+                review costs more than their expected loss; this can include
+                low-dollar frauds.
+              </p>
               <p className="mt-1 text-xs text-slate-500">
                 Measured on {formatInteger(realized.fraud_count)} actual frauds:{' '}
                 <span className="font-medium text-slate-700">
