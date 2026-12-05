@@ -19,7 +19,7 @@ export function ExpiredBatchState() {
   return (
     <section
       data-testid="expired-batch-state"
-      className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-2xs"
+      className="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-8 text-center shadow-none"
     >
       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
         <Clock className="h-5 w-5" aria-hidden="true" />
@@ -36,7 +36,7 @@ export function ExpiredBatchState() {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           Upload again

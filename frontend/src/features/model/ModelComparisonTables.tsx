@@ -22,14 +22,15 @@ export function ModelComparisonTables({ metrics }: ModelComparisonTablesProps) {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-none">
         <div className="border-b border-slate-200 px-5 py-3.5">
           <h2 className="text-sm font-semibold text-slate-900">
             Model comparison
           </h2>
           <p className="text-xs text-slate-500">
-            Selected on validation average precision; evaluated once on the
-            chronological test split.
+            LightGBM was the predetermined model family, compared against a
+            class-weighted logistic regression baseline on the chronological
+            test split.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -54,15 +55,15 @@ export function ModelComparisonTables({ metrics }: ModelComparisonTablesProps) {
               {models.map((row) => (
                 <tr
                   key={row.model}
-                  className={row.selected ? 'bg-indigo-50/40' : ''}
+                  className={row.selected ? 'bg-indigo-50/50' : ''}
                 >
                   <td className="px-5 py-3 font-mono text-xs font-medium text-slate-900">
                     {row.model}
                   </td>
                   <td className="px-5 py-3">
                     {row.selected ? (
-                      <span className="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">
-                        Selected
+                      <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800">
+                        Primary model
                       </span>
                     ) : (
                       <span className="text-xs text-slate-500">Baseline</span>
@@ -81,7 +82,7 @@ export function ModelComparisonTables({ metrics }: ModelComparisonTablesProps) {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
@@ -163,7 +164,9 @@ export function ModelComparisonTables({ metrics }: ModelComparisonTablesProps) {
                       className={`px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums ${
                         row.net_savings > 0
                           ? 'text-emerald-700'
-                          : 'text-slate-700'
+                          : row.net_savings < 0
+                            ? 'text-rose-700'
+                            : 'text-slate-700'
                       }`}
                     >
                       {formatMoney(row.net_savings)}

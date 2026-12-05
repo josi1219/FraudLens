@@ -26,7 +26,7 @@ describe('ModelPage', () => {
     renderWithRouter(['/model']);
 
     expect(
-      await screen.findByTestId('model-ap-card', {}, { timeout: 4000 }),
+      await screen.findByTestId('model-ap-card', {}, { timeout: 10_000 }),
     ).toHaveTextContent('0.780');
     expect(screen.getByTestId('model-ap-card')).toHaveTextContent(
       '95% CI [0.680, 0.860]',

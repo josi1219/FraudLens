@@ -13,13 +13,13 @@ interface BannerProps {
 
 const VARIANT_CLASSES: Record<BannerVariant, string> = {
   warning: 'border-amber-200 bg-amber-50 text-amber-950',
-  info: 'border-sky-200 bg-sky-50 text-sky-950',
+  info: 'border-indigo-200 bg-indigo-50 text-indigo-950',
   error: 'border-rose-200 bg-rose-50 text-rose-950',
 };
 
 const ICON_CLASSES: Record<BannerVariant, string> = {
   warning: 'text-amber-600',
-  info: 'text-sky-600',
+  info: 'text-indigo-700',
   error: 'text-rose-600',
 };
 
